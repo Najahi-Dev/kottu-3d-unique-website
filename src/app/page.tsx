@@ -17,7 +17,7 @@ import { getFoodFiles } from "@/lib/getFoodFiles";
 export default function Page() {
   const available = getFoodFiles();
   const firstItem = menuOrder[0];
-  const firstImages = available.filter((id) => id === "hotplate" || (firstItem && id === menu[firstItem].image));
+  const firstImages = available.filter((id) => firstItem && id === menu[firstItem].image);
   // The canvas requests its textures with CORS, so the preload has to match.
   firstImages.forEach((id) => preload(foodImages[id].src, { as: "image", crossOrigin: "anonymous", fetchPriority: "high" }));
 

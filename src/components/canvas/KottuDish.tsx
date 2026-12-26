@@ -6,11 +6,12 @@ import { menu } from "@/config/site";
 import type { SceneBox } from "@/lib/sceneFit";
 import type { HitSource, MenuItemId } from "@/types";
 import { FoodItem } from "./FoodItem";
+import { HotPlate } from "./HotPlate";
 import { KottuMound } from "./KottuMound";
 
-const dishWidth = 3.1;
-/** The dish on the hot plate. */
-export const dishBox: SceneBox = { width: 4.4, top: 1.9, bottom: -1.45 };
+const dishWidth = 4;
+/** The dish with its shadow. */
+export const dishBox: SceneBox = { width: 4.4, top: 2.3, bottom: -0.75 };
 
 interface KottuDishProps {
   id: MenuItemId;
@@ -19,6 +20,7 @@ interface KottuDishProps {
   liftRef?: Ref<Group>;
 }
 
+/** The photos already show a plate, so only the stand-in mound gets the hot plate. */
 export function KottuDish({ id, order, hitSource, liftRef }: KottuDishProps) {
   const { image, colors } = menu[id];
   return (
@@ -26,11 +28,14 @@ export function KottuDish({ id, order, hitSource, liftRef }: KottuDishProps) {
       image={image}
       width={dishWidth}
       order={order}
-      shadowWidth={dishWidth * 1.2}
+      shadowWidth={dishWidth * 1.15}
       hitSource={hitSource}
       liftRef={liftRef}
       fallback={
-        <KottuMound colors={colors} order={order} hitSource={hitSource} />
+        <>
+          <HotPlate />
+          <KottuMound colors={colors} order={order} hitSource={hitSource} />
+        </>
       }
     />
   );

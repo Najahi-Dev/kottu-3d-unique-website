@@ -84,13 +84,15 @@ export function ChopScene() {
   return (
     <SceneFrame section="chop" box={isServed ? dishBox : isGameOn ? gameBox : plateBox}>
       <group ref={plate}>
-        <HotPlate />
-        {isGameOn ? (
-          <ChopFood kottu={kottu} />
-        ) : (
+        {isServed ? (
           <DropIn>
             <KottuDish id={kottu} order={2} hitSource={onChop} />
           </DropIn>
+        ) : (
+          <>
+            <HotPlate />
+            <ChopFood kottu={kottu} />
+          </>
         )}
         <FlyingBits colors={menu[kottu].colors} />
       </group>

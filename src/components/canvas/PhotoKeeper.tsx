@@ -10,7 +10,7 @@ import { acquirePhoto, releasePhoto } from "./photoCache";
 const kottuImages = menuOrder.map((id) => menu[id].image);
 
 const sectionImages: Record<SectionId, readonly FoodImageId[]> = {
-  hero: ["hotplate", ...kottuImages],
+  hero: kottuImages,
   build: ["hotplate", ...buildLayers.map((layer) => layer.image)],
   chop: ["hotplate", "blade", ...kottuImages, ...buildLayers.map((layer) => layer.image)],
   order: buildLayers.map((layer) => layer.image),
@@ -44,7 +44,7 @@ export function PhotoKeeper() {
       );
 
     const visibleFirst: FoodImageId[] =
-      activeSection === "hero" ? ["hotplate", menu[useUiStore.getState().kottu].image] : [...sectionImages[activeSection]];
+      activeSection === "hero" ? [menu[useUiStore.getState().kottu].image] : [...sectionImages[activeSection]];
 
     void hold(visibleFirst).then(() => {
       if (!isCurrent) return;
