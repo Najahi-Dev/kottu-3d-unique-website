@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+/* --wall and --ink are set from config/site.ts by toneStyle(). */
+@theme inline {
+  --color-wall: var(--wall);
+  --color-ink: var(--ink);
+  --font-display: var(--font-bungee), sans-serif;
+  --font-sans: var(--font-figtree), sans-serif;
+  --font-weight-medium: 500;
+  --font-weight-bold: 800;
+}
+
+/* Registered as colours so the browser can blend them. */
+@property --wall {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+
+@layer base {
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .stage {
+    transition:
+      --wall 380ms ease-out,
+      --ink 380ms ease-out;
+  }
+
+  /* A cone of warm light from a bulb hanging above the top left corner. */
+  .lamp-glow {
+    position: absolute;
+    inset: -30% -20% -10% -30%;
+    transform-origin: 30% 0;
+    background: radial-gradient(ellipse 60% 75% at 36% 22%, rgb(255 214 140 / 0.42), rgb(255 190 100 / 0.14) 45%, transparent 72%);
+  }
+
+  .wall-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wall-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 45% 40%, transparent 50%, rgb(0 0 0 / 0.32) 120%);
+  }
+
+  /* --letters comes from the word, --word-span is the width it may fill. */
+  .giant-word {
+    font-size: clamp(3rem, calc(var(--word-span, 90vw) / (var(--letters) * var(--letter-width))), 62svh);
+    --letter-width: 0.72;
+    line-height: 1;
+    white-space: nowrap;
+    transform-origin: 50% 100%;
+    animation: land 340ms ease-in;
+  }
+
+  .landed {
+    transform-origin: 50% 100%;
+    animation: land 340ms ease-in;
+  }
+
+  /* Controls sit above the canvas and clear the top bar and the thumb bar. */
+  .section-ui {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 5rem 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .thumb-bar {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+
+  .press {
+    transition: transform 160ms cubic-bezier(0.2, 2.4, 0.4, 1);
+  }
+
+  .press:active {
+    transform: scale(1.04, 0.86);
+    transition-duration: 30ms;
+  }
+
+  /* A small painted board with an inner line, hung a little crooked. */
+  .shop-sign {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.9rem;
+    rotate: -1.5deg;
+    border: 2px solid var(--ink);
+    border-radius: 0.25rem;
+    background: var(--wall);
+    box-shadow: inset 0 0 0 3px var(--wall), inset 0 0 0 4px var(--ink);
+    color: var(--ink);
+    font-family: var(--font-bungee), sans-serif;
+    font-size: 0.875rem;
+  }
+
+  li:nth-child(even) > .shop-sign {
+    rotate: 1.5deg;
+  }
+
+  /* The active board is lit with paper white and hangs straight. */
+  li > .shop-sign[aria-current] {
+    rotate: 0deg;
+    scale: 1.06;
+  }
+
+  .layer-tag {
+    border: 2px dashed var(--ink);
+    border-radius: 0.25rem;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .layer-tag[data-landed="true"] {
+    border-style: solid;
+    font-weight: 800;
+  }
+
+  .layer-tag[aria-current] {
+    background: var(--ink);
+    color: var(--wall);
+    animation: land 340ms ease-in;
+  }
+
+  /* Torn lower edge. */
+  .slip {
+    --tooth: 12px;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2)
+        var(--tooth) repeat-x;
+  }
+
+  /* On small screens the bill fills the first view and the form peeks in below it. */
+  .order-first-view {
+    min-height: calc(100svh - 9.5rem);
+  }
+
+  .method-option {
+    display: grid;
+    min-height: 2.75rem;
+    cursor: pointer;
+    place-items: center;
+    border: 2px solid var(--ink);
+    border-radius: 0.375rem;
+    font-weight: 800;
+  }
+
+  .method-option:has(:checked) {
+    background: var(--ink);
+    color: var(--wall);
+  }
+
+  .method-option:has(:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .form-leaves {
+    position: absolute;
+    bottom: 1rem;
+    pointer-events: none;
+    animation: form-leaves 300ms ease-in forwards;
+  }
+
+  .bill-moves {
+    animation: bill-moves 350ms ease-out;
+  }
+
+  .rank-stamp {
+    rotate: -4deg;
+    border: 2px solid var(--stamp);
+    border-radius: 0.25rem;
+    padding: 0.1rem 0.45rem;
+    color: var(--stamp);
+    font-family: var(--font-bungee), sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .beat-light {
+    width: 5.5rem;
+    aspect-ratio: 1;
+    border: 4px solid var(--ink);
+    border-radius: 50%;
+  }
+
+  .beat-light > div {
+    height: 100%;
+    border: 4px solid var(--wall);
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0;
+  }
+
+  /* Ignores the last taps of the game, so they cannot press a result button. */
+  .result-panel {
+    animation: ignore-taps 700ms;
+  }
+
+  .plate-fallback {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(60vw, 45svh);
+    aspect-ratio: 2;
+    translate: -50% -50%;
+    border: 0.75rem solid var(--plate-rim);
+    border-radius: 50%;
+    background: var(--plate);
+  }
+
+  /* The delayed animation is a safety net: it runs even if scripts never load. */
+  .preloader {
+    animation: preloader-out 200ms ease-in 2300ms forwards;
+  }
+
+  .preloader-letter {
+    display: inline-block;
+    transform-origin: 50% 100%;
+    animation: letter-drop 260ms ease-in both;
+  }
+
+  @media (width >= 64rem) {
+    .order-first-view {
+      min-height: 0;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .section-ui {
+      padding: 6rem 2rem 3rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage,
+    .press {
+      transition: none;
+    }
+
+    .press:active {
+      transform: none;
+    }
+
+    .giant-word,
+    .landed,
+    .layer-tag[aria-current],
+    .preloader-letter,
+    .bill-moves {
+      animation: none;
+    }
+
+    .form-leaves {
+      animation-duration: 1ms;
+    }
+  }
+}
+
+@keyframes land {
+  from {
+    transform: translateY(-35%);
+  }
+  40% {
+    transform: scale(1.05, 0.78);
+  }
+  70% {
+    transform: scale(0.99, 1.04);
+  }
+}
+
+@keyframes form-leaves {
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes bill-moves {
+  from {
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes ignore-taps {
+  from,
+  99% {
+    pointer-events: none;
+  }
+}
+
+@keyframes letter-drop {
+  from {
+    transform: translateY(-60vh);
+  }
+  65% {
+    transform: scale(1.15, 0.7);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes preloader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
