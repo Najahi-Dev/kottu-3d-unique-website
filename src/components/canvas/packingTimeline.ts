@@ -71,6 +71,7 @@ export function createPackingTimeline({ slots, bag, fold, stamp, onPacked, onDon
       .set([sheet, food], { visible: false }, times.fold + 0.5)
       .set(parcel, { visible: true }, times.fold + 0.5)
       .fromTo(parcel.scale, { x: 1.2, y: 0.6 }, { x: 1, y: 1, duration: 0.15, ease: "back.out(3)" }, times.fold + 0.5)
+      .set(part(slot, parcelParts.shadow), { visible: false }, times.leap)
       .to(parcel.position, { x: mouth.x, y: mouth.y, duration: 0.3, ease: "power2.out" }, times.leap)
       .call(paintAt, [parcel, bagOrder.inside], times.leap + 0.3)
       .to(parcel.position, { y: inside.y, duration: 0.2, ease: "power2.in" }, times.leap + 0.3)

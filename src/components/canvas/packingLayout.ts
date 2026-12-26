@@ -2,7 +2,12 @@ import { maxParcels } from "@/lib/order/parcels";
 import type { SceneBox } from "@/lib/sceneFit";
 
 export const bagWidth = 1.5;
-export const bagHeight = 1.3;
+export const bagHeight = 1.5;
+/** The side of the bag that is turned away from the lamp. */
+export const gussetWidth = 0.18;
+/** Above the stamp, and below the top when it is folded over. */
+export const brandY = 0.99;
+export const stampPlace = { x: -gussetWidth / 2, y: 0.45 };
 export const foldHeight = 0.36;
 export const bagBaseY = -0.35;
 export const counterY = -0.62;

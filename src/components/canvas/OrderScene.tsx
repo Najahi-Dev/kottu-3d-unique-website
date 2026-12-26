@@ -10,10 +10,12 @@ import { useCheckoutStore } from "@/store/useCheckoutStore";
 import { Counter } from "./Counter";
 import { LunchParcel } from "./LunchParcel";
 import { OrderStamp } from "./OrderStamp";
-import { bagBaseY, bagHeight, bagOrder, packingBox, placeSlot, slotOrder } from "./packingLayout";
+import { bagBaseY, bagOrder, packingBox, placeSlot, slotOrder, stampPlace } from "./packingLayout";
 import { createPackingTimeline, foldClosed, paintAt, stampTurn } from "./packingTimeline";
 import { PaperBag } from "./PaperBag";
 import { SceneFrame } from "./SceneFrame";
+import { drawLunchPaper } from "./textures/paper";
+import { useTexture } from "./textures/useTexture";
 
 /** An open bag waits while the form is filled in, then the order is packed into it. */
 export function OrderScene() {
@@ -23,6 +25,7 @@ export function OrderScene() {
   const fold = useRef<Group>(null);
   const stamp = useRef<Group>(null);
   const slots = useRef<(Group | null)[]>([]);
+  const paper = useTexture(drawLunchPaper);
   const { shown } = pickParcels(order?.lines ?? []);
 
   useGSAP(
@@ -60,7 +63,7 @@ export function OrderScene() {
       <Counter />
       <group position-y={bagBaseY}>
         <PaperBag bagRef={bag} foldRef={fold}>
-          <group position-y={bagHeight * 0.42}>
+          <group position={[stampPlace.x, stampPlace.y, 0]}>
             <OrderStamp text={order?.number ?? ""} stampRef={stamp} />
           </group>
         </PaperBag>
@@ -72,6 +75,7 @@ export function OrderScene() {
             <LunchParcel
               key={index}
               kottu={kottu}
+              paper={paper}
               order={slotOrder(index)}
               position={[x, y, 0]}
               scale={scale}

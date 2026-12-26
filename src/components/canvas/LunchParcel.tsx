@@ -1,14 +1,16 @@
 "use client";
 
 import type { Ref } from "react";
-import type { Group } from "three";
+import type { Group, Texture } from "three";
 import { sceneColors } from "@/config/site";
 import type { MenuItemId } from "@/types";
 import { KottuHeap } from "./KottuHeap";
 import { PaperMaterial } from "./PaperMaterial";
+import { SoftShadow } from "./SoftShadow";
 
 /** Names the packing timeline uses to find the moving parts. */
 export const parcelParts = {
+  shadow: "shadow",
   sheet: "sheet",
   food: "food",
   parcel: "parcel",
@@ -33,15 +35,16 @@ interface FlapProps {
   offset: [number, number, number];
   size: [number, number];
   order: number;
+  paper: Texture;
 }
 
 /** Turns around the edge of the sheet it is attached to. */
-function Flap({ name, position, offset, size, order }: FlapProps) {
+function Flap({ name, position, offset, size, order, paper }: FlapProps) {
   return (
     <group name={name} position={position}>
       <mesh position={offset} renderOrder={order}>
         <planeGeometry args={size} />
-        <PaperMaterial color={sceneColors.lunchPaper} />
+        <PaperMaterial color={sceneColors.lunchPaper} map={paper} />
       </mesh>
     </group>
   );
@@ -49,6 +52,7 @@ function Flap({ name, position, offset, size, order }: FlapProps) {
 
 interface LunchParcelProps {
   kottu: MenuItemId;
+  paper: Texture;
   order: number;
   position: [number, number, number];
   scale: number;
@@ -56,13 +60,14 @@ interface LunchParcelProps {
 }
 
 /** An open sheet with food on it, and the closed parcel it turns into. */
-export function LunchParcel({ kottu, order, position, scale, slotRef }: LunchParcelProps) {
+export function LunchParcel({ kottu, paper, order, position, scale, slotRef }: LunchParcelProps) {
   return (
     <group ref={slotRef} position={position} scale={scale} visible={false}>
+      <SoftShadow name={parcelParts.shadow} x={0.08} y={-0.12} width={1.9} height={0.75} order={order - 0.5} />
       <group name={parcelParts.sheet} rotation-x={sheetLean}>
         <mesh renderOrder={order}>
           <planeGeometry args={[sheetWidth, sheetHeight]} />
-          <PaperMaterial color={sceneColors.lunchPaper} />
+          <PaperMaterial color={sceneColors.lunchPaper} map={paper} />
         </mesh>
         <Flap
           name={parcelParts.left}
@@ -70,6 +75,7 @@ export function LunchParcel({ kottu, order, position, scale, slotRef }: LunchPar
           offset={[-sideFlap / 2, 0, 0]}
           size={[sideFlap, sheetHeight]}
           order={order + 2}
+          paper={paper}
         />
         <Flap
           name={parcelParts.right}
@@ -77,6 +83,7 @@ export function LunchParcel({ kottu, order, position, scale, slotRef }: LunchPar
           offset={[sideFlap / 2, 0, 0]}
           size={[sideFlap, sheetHeight]}
           order={order + 2}
+          paper={paper}
         />
         <Flap
           name={parcelParts.top}
@@ -84,6 +91,7 @@ export function LunchParcel({ kottu, order, position, scale, slotRef }: LunchPar
           offset={[0, endFlap / 2, 0]}
           size={[sheetWidth, endFlap]}
           order={order + 3}
+          paper={paper}
         />
         <Flap
           name={parcelParts.bottom}
@@ -91,6 +99,7 @@ export function LunchParcel({ kottu, order, position, scale, slotRef }: LunchPar
           offset={[0, -endFlap / 2, 0]}
           size={[sheetWidth, endFlap]}
           order={order + 3}
+          paper={paper}
         />
       </group>
       <group name={parcelParts.food}>
@@ -100,7 +109,7 @@ export function LunchParcel({ kottu, order, position, scale, slotRef }: LunchPar
         <group position-y={0.2} rotation-x={parcelTurn}>
           <mesh renderOrder={order + 4}>
             <boxGeometry args={[1.1, 0.5, 0.75]} />
-            <PaperMaterial color={sceneColors.lunchPaper} isSolid />
+            <PaperMaterial color={sceneColors.lunchPaper} map={paper} isSolid />
           </mesh>
           <mesh renderOrder={order + 5}>
             <boxGeometry args={[0.12, 0.52, 0.77]} />
