@@ -7,6 +7,7 @@ import { stopChop, tapChop } from "@/lib/chop/chopSession";
 import { multiplierFor } from "@/lib/chop/scoring";
 import { formatScore } from "@/lib/formatPrice";
 import { useChopStore } from "@/store/useChopStore";
+import { sceneBlock } from "../useSceneSpace";
 import { BeatLight } from "./BeatLight";
 import { useBeatLight } from "./useBeatLight";
 
@@ -34,7 +35,7 @@ export function ChopPlay() {
       />
       {hasLight && <BeatLight />}
       <div className="pointer-events-none relative flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div className="grid grid-cols-3 items-end gap-2 md:w-112">
+        <div {...sceneBlock} className="grid grid-cols-3 items-end gap-2 md:w-112">
           <p>
             {copy.chop.score}
             <span className="block font-display text-3xl leading-none">{formatScore(score)}</span>
@@ -54,7 +55,7 @@ export function ChopPlay() {
             </span>
           </p>
         </div>
-        <div className="flex items-center justify-between gap-3">
+        <div {...sceneBlock} className="flex items-center justify-between gap-3">
           <p className="text-sm">{copy.chop.hint}</p>
           <QuietButton
             className="pointer-events-auto"

@@ -3,9 +3,14 @@
 import type { Ref } from "react";
 import type { Group } from "three";
 import { menu } from "@/config/site";
+import type { SceneBox } from "@/lib/sceneFit";
 import type { HitSource, MenuItemId } from "@/types";
 import { FoodItem } from "./FoodItem";
 import { KottuMound } from "./KottuMound";
+
+const dishWidth = 3.1;
+/** The dish on the hot plate. */
+export const dishBox: SceneBox = { width: 4.4, top: 1.9, bottom: -1.45 };
 
 interface KottuDishProps {
   id: MenuItemId;
@@ -19,12 +24,14 @@ export function KottuDish({ id, order, hitSource, liftRef }: KottuDishProps) {
   return (
     <FoodItem
       image={image}
-      width={3.1}
+      width={dishWidth}
       order={order}
-      shadowWidth={3.7}
+      shadowWidth={dishWidth * 1.2}
       hitSource={hitSource}
       liftRef={liftRef}
-      fallback={<KottuMound colors={colors} order={order} hitSource={hitSource} />}
+      fallback={
+        <KottuMound colors={colors} order={order} hitSource={hitSource} />
+      }
     />
   );
 }

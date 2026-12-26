@@ -57,7 +57,7 @@ export function Build() {
   return (
     <SectionShell id="build" className="h-[450svh] motion-reduce:h-svh">
       <div className="sticky top-0 z-10 h-svh">
-        <GiantWord word={String(landed)} className="lg:justify-start lg:pl-[10vw]" />
+        <GiantWord word={String(landed)} className="[--word-height:62svh] lg:items-center lg:justify-start lg:pl-[10vw] lg:pt-0" />
       </div>
       <div className="sticky top-0 z-30 -mt-[100svh] h-svh">
         <div className="section-ui justify-end">

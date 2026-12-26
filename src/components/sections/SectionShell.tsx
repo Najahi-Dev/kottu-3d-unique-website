@@ -4,10 +4,13 @@ import { useRef, type ReactNode } from "react";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useUiStore } from "@/store/useUiStore";
 import type { SectionId } from "@/types";
+import { useSceneSpace } from "./useSceneSpace";
 
 interface SectionShellProps {
   id: SectionId;
   className?: string;
+  /** Changes when text or controls are swapped, so the room for the 3D scene is measured again. */
+  layoutKey?: string;
   children: ReactNode;
 }
 
@@ -16,8 +19,9 @@ interface SectionShellProps {
  * It must not create a stacking context (no z-index, transform or opacity),
  * so the canvas can sit between its giant word and its controls.
  */
-export function SectionShell({ id, className = "min-h-svh", children }: SectionShellProps) {
+export function SectionShell({ id, className = "min-h-svh", layoutKey, children }: SectionShellProps) {
   const ref = useRef<HTMLElement>(null);
+  useSceneSpace(id, ref, layoutKey);
 
   useGSAP(() => {
     ScrollTrigger.create({

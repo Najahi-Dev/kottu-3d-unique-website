@@ -9,7 +9,8 @@ import { onItemAdded } from "@/store/useOrderStore";
 import { useUiStore } from "@/store/useUiStore";
 import { canvasTimeline } from "./canvasTimeline";
 import { HotPlate } from "./HotPlate";
-import { KottuDish } from "./KottuDish";
+import { dishBox, KottuDish } from "./KottuDish";
+import { SceneFrame } from "./SceneFrame";
 import { Steam } from "./Steam";
 
 export function HeroScene() {
@@ -54,12 +55,12 @@ export function HeroScene() {
   );
 
   return (
-    <group position-y={-0.4}>
+    <SceneFrame section="hero" box={dishBox}>
       <group ref={plate}>
         <HotPlate />
         <KottuDish id={reducedMotion ? selected : served} order={2} hitSource={onItemAdded} liftRef={dish} />
       </group>
       <Steam y={1.9} />
-    </group>
+    </SceneFrame>
   );
 }

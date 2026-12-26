@@ -7,8 +7,6 @@ export const bagHeight = 1.3;
 export const foldHeight = 0.36;
 export const bagBaseY = -0.35;
 export const counterY = -0.62;
-/** The camera looks down from 2.6 up and 9 away. Leaning back by the same angle keeps the set square to it. */
-export const faceCamera = -Math.atan(2.6 / 9);
 
 /** Paint order. Parcels inside the bag go between its back and its front. */
 export const bagOrder = { shadow: 1, back: 2, openFold: 2.5, inside: 3, front: 4, closedFold: 5, stamp: 6 };

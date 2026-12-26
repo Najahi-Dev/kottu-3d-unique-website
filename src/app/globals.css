@@ -62,9 +62,9 @@
     background: radial-gradient(ellipse at 45% 40%, transparent 50%, rgb(0 0 0 / 0.32) 120%);
   }
 
-  /* --letters comes from the word, --word-span is the width it may fill. */
+  /* --letters comes from the word. --word-span and --word-height are the room it may fill. */
   .giant-word {
-    font-size: clamp(3rem, calc(var(--word-span, 90vw) / (var(--letters) * var(--letter-width))), 62svh);
+    font-size: clamp(3rem, calc(var(--word-span, 90vw) / (var(--letters) * var(--letter-width))), var(--word-height, 30svh));
     --letter-width: 0.72;
     line-height: 1;
     white-space: nowrap;

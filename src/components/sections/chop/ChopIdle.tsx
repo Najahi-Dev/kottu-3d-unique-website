@@ -6,6 +6,7 @@ import { copy } from "@/config/site";
 import { startChop } from "@/lib/chop/chopSession";
 import { formatScore } from "@/lib/formatPrice";
 import { useChopStore } from "@/store/useChopStore";
+import { sceneBlock } from "../useSceneSpace";
 import { useBeatLight } from "./useBeatLight";
 
 export function ChopIdle() {
@@ -15,7 +16,7 @@ export function ChopIdle() {
 
   return (
     <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-      <div>
+      <div {...sceneBlock}>
         <p className="text-lg font-bold leading-snug md:text-xl">
           {hasLight ? copy.chop.lineWithLight : copy.chop.line}
         </p>
@@ -25,7 +26,7 @@ export function ChopIdle() {
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-2 md:w-80">
+      <div {...sceneBlock} className="flex flex-col gap-2 md:w-80">
         <Button onClick={() => void startChop()}>{copy.chop.start}</Button>
         <QuietButton onClick={skip}>{copy.chop.skip}</QuietButton>
       </div>

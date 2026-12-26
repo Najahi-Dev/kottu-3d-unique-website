@@ -5,6 +5,7 @@ import type { Group } from "three";
 import { menu } from "@/config/site";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useGSAP } from "@/lib/gsap";
+import type { SceneBox } from "@/lib/sceneFit";
 import { isChopping, onChop, onLeftChop, onRightChop, useChopStore } from "@/store/useChopStore";
 import { useUiStore } from "@/store/useUiStore";
 import { BeatRing } from "./BeatRing";
@@ -15,16 +16,20 @@ import { DropIn } from "./DropIn";
 import { FlyingBits } from "./FlyingBits";
 import { FoodItem } from "./FoodItem";
 import { HotPlate } from "./HotPlate";
-import { KottuDish } from "./KottuDish";
+import { dishBox, KottuDish } from "./KottuDish";
+import { SceneFrame } from "./SceneFrame";
 import { Steam } from "./Steam";
-import { useSceneLayout } from "./useSceneLayout";
 
 const bladeRestY = 1.5;
 const bladeHitY = 0.45;
 const bladeRestTurn = 0.35;
 const bladeOrder = 10;
-/** Leaves room around the plate for the ring on narrow screens. */
-const phoneScale = 0.8;
+/** Blades wait on the rim of the plate, clear of the giant word. */
+const waitingPlace = { x: 1.55, y: -1.6 };
+const gamePlace = { x: 0.8, y: 0 };
+const plateBox: SceneBox = { width: 4.4, top: 1.5, bottom: -1.45 };
+/** Leaves room for the ring that closes on the plate, so it never crosses the score. */
+const gameBox: SceneBox = { ...plateBox, width: 5.3, bottom: -2.15 };
 
 /** Side is -1 for the left blade and 1 for the right one, which is its mirror image. */
 function createStrike(blade: Group, side: -1 | 1) {
@@ -51,9 +56,11 @@ export function ChopScene() {
   const leftBlade = useRef<Group>(null);
   const rightBlade = useRef<Group>(null);
   const kottu = useUiStore((state) => state.kottu);
-  const isGameOn = useChopStore((state) => isChopping(state.phase));
-  const layout = useSceneLayout();
+  const phase = useChopStore((state) => state.phase);
+  const isGameOn = isChopping(phase);
+  const isServed = phase === "result";
   const reducedMotion = useReducedMotion();
+  const place = isGameOn ? gamePlace : waitingPlace;
   const blade = (
     <FoodItem image="blade" width={1} order={bladeOrder} anchor="edge" fallback={<Blade order={bladeOrder} />} />
   );
@@ -75,7 +82,7 @@ export function ChopScene() {
   );
 
   return (
-    <group position-y={-0.5} scale={layout === "phone" ? phoneScale : 1}>
+    <SceneFrame section="chop" box={isServed ? dishBox : isGameOn ? gameBox : plateBox}>
       <group ref={plate}>
         <HotPlate />
         {isGameOn ? (
@@ -88,13 +95,17 @@ export function ChopScene() {
         <FlyingBits colors={menu[kottu].colors} />
       </group>
       {isGameOn && !reducedMotion && <BeatRing />}
-      <group ref={leftBlade} position={[-0.8, bladeRestY, 0.5]} rotation-z={bladeRestTurn}>
-        {blade}
+      <group visible={!isServed} position={[-place.x, place.y, 0]}>
+        <group ref={leftBlade} position-y={bladeRestY} rotation-z={bladeRestTurn}>
+          {blade}
+        </group>
       </group>
-      <group ref={rightBlade} position={[0.8, bladeRestY, 0.5]} rotation-z={-bladeRestTurn} scale-x={-1}>
-        {blade}
+      <group visible={!isServed} position={[place.x, place.y, 0]}>
+        <group ref={rightBlade} position-y={bladeRestY} rotation-z={-bladeRestTurn} scale-x={-1}>
+          {blade}
+        </group>
       </group>
-      <Steam y={1.9} />
-    </group>
+      <Steam y={isServed ? 2.3 : 1.4} />
+    </SceneFrame>
   );
 }

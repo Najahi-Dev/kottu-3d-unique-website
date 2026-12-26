@@ -36,7 +36,7 @@ export function Chop() {
   }, []);
 
   return (
-    <SectionShell id="chop">
+    <SectionShell id="chop" layoutKey={isChopping(phase) ? "playing" : phase}>
       <h2 id="chop-title" className="sr-only">
         {copy.chop.title}
       </h2>

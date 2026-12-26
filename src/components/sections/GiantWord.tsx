@@ -1,3 +1,5 @@
+import { sceneWord } from "./useSceneSpace";
+
 interface GiantWordProps {
   word: string;
   /** Set both to make the word the section's heading. Without them it is decoration. */
@@ -13,9 +15,9 @@ export function GiantWord({ word, as: Tag, id, className = "" }: GiantWordProps)
     <div
       aria-hidden={Tag ? undefined : true}
       data-shake
-      className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex h-svh justify-center overflow-hidden pt-18 md:pt-24 lg:items-center lg:pt-0 ${className}`}
+      className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex h-svh justify-center overflow-hidden pt-16 ${className}`}
     >
-      <Element key={word} id={id} className="giant-word font-display" style={{ "--letters": word.length }}>
+      <Element {...sceneWord} key={word} id={id} className="giant-word font-display" style={{ "--letters": word.length }}>
         {word}
       </Element>
     </div>

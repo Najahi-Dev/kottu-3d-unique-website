@@ -1,5 +1,6 @@
 "use client";
 
+import { useThree } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
 import { buildLayers } from "@/config/site";
@@ -13,7 +14,12 @@ import { FoodItem } from "./FoodItem";
 import { FoodPart } from "./FoodPart";
 import { HotPlate } from "./HotPlate";
 import { Steam } from "./Steam";
+import { useSceneLayout } from "./useSceneLayout";
 
+/** World units the scene needs from side to side. */
+const sceneWidth = 4.6;
+/** On phones the controls fill the lower half, so the food moves up. */
+const phoneLift = 0.8;
 /** High enough to start above the top edge on every screen. */
 const dropHeight = 8;
 const layerWidth = 2.7;
@@ -27,6 +33,9 @@ const restHeights = buildLayers.map((_, index) =>
 export function BuildScene() {
   const lifts = useRef<(Group | null)[]>([]);
   const reducedMotion = useReducedMotion();
+  const viewportWidth = useThree((state) => state.viewport.width);
+  const lift = useSceneLayout() === "phone" ? phoneLift : 0;
+  const scale = Math.min(1, viewportWidth / sceneWidth);
 
   useGSAP(
     () => {
@@ -45,7 +54,7 @@ export function BuildScene() {
   );
 
   return (
-    <group position-y={-0.6}>
+    <group position-y={lift - 0.6 * scale} scale={scale}>
       <HotPlate />
       {buildLayers.map((layer, index) => (
         <group key={layer.id} position-y={restHeights[index]}>

@@ -12,9 +12,10 @@ import { canvasTimeline } from "./canvasTimeline";
 import { Counter } from "./Counter";
 import { LunchParcel } from "./LunchParcel";
 import { OrderStamp } from "./OrderStamp";
-import { bagBaseY, bagHeight, bagOrder, faceCamera, placeScene, placeSlot, slotOrder } from "./packingLayout";
+import { bagBaseY, bagHeight, bagOrder, placeScene, placeSlot, slotOrder } from "./packingLayout";
 import { createPackingTimeline, foldClosed, paintAt, stampTurn } from "./packingTimeline";
 import { PaperBag } from "./PaperBag";
+import { faceCamera } from "./sceneCamera";
 import { useSceneLayout } from "./useSceneLayout";
 
 /** An open bag waits while the form is filled in, then the order is packed into it. */

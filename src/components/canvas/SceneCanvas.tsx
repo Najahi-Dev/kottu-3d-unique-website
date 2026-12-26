@@ -9,6 +9,7 @@ import type { DeviceTier } from "@/types";
 import { ActiveScene } from "./ActiveScene";
 import { LampLight } from "./LampLight";
 import { PhotoKeeper } from "./PhotoKeeper";
+import { sceneCamera } from "./sceneCamera";
 
 const maxPixelRatio: Record<DeviceTier, number> = { low: 1.5, high: 2 };
 
@@ -29,7 +30,7 @@ export function SceneCanvas() {
       flat
       frameloop="demand"
       dpr={[1, maxPixelRatio[tier]]}
-      camera={{ position: [0, 2.6, 9], fov: 35 }}
+      camera={{ position: [...sceneCamera.position], fov: sceneCamera.fov }}
       gl={{ alpha: true, antialias: true }}
       resize={{ scroll: false }}
       style={{ pointerEvents: "none" }}

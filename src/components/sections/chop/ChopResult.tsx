@@ -8,6 +8,7 @@ import { formatScore } from "@/lib/formatPrice";
 import { useChopStore } from "@/store/useChopStore";
 import { useOrderStore } from "@/store/useOrderStore";
 import { useUiStore } from "@/store/useUiStore";
+import { sceneBlock } from "../useSceneSpace";
 
 export function ChopResult() {
   const result = useChopStore((state) => state.result);
@@ -19,7 +20,7 @@ export function ChopResult() {
 
   return (
     <div className="result-panel flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-      <div className="leading-snug">
+      <div {...sceneBlock} className="leading-snug">
         <p className="font-display text-2xl leading-tight md:text-4xl">{rank?.name ?? copy.chop.skippedTitle}</p>
         <p>{rank?.line ?? copy.chop.skippedLine}</p>
         {result && (
@@ -34,7 +35,7 @@ export function ChopResult() {
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-2 md:w-80">
+      <div {...sceneBlock} className="flex flex-col gap-2 md:w-80">
         <Button
           onClick={() => {
             addItem(kottu);
