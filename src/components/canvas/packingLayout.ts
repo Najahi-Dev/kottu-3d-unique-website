@@ -1,6 +1,5 @@
 import { maxParcels } from "@/lib/order/parcels";
-import type { CheckoutPhase } from "@/types";
-import type { SceneLayout } from "./useSceneLayout";
+import type { SceneBox } from "@/lib/sceneFit";
 
 export const bagWidth = 1.5;
 export const bagHeight = 1.3;
@@ -38,33 +37,5 @@ export function placeSlot(index: number, count: number): Slot {
   return { x: (index - (count - 1) / 2) * spacing, y: slotY, scale };
 }
 
-interface ScenePlacement {
-  y: number;
-  scale: number;
-}
-
-const editing: Record<SceneLayout, ScenePlacement> = {
-  phone: { y: 0.6, scale: 0.75 },
-  tablet: { y: 0.6, scale: 1 },
-  desktop: { y: -1.1, scale: 1.1 },
-};
-const packing: Record<SceneLayout, ScenePlacement> = {
-  phone: { y: -0.25, scale: 0.95 },
-  tablet: { y: 0.6, scale: 0.9 },
-  desktop: { y: -1, scale: 1.15 },
-};
-
-/** Pixels taken by the bill, and by the form next to it on wide screens. */
-const billColumn = 480;
-const formAndBillColumns = 864;
-const wideScreen = 1280;
-
-/** Keeps the scene in the middle of the space the page leaves free. */
-export function placeScene(phase: CheckoutPhase, layout: SceneLayout, screenWidth: number, viewportWidth: number) {
-  const { y, scale } = (phase === "editing" ? editing : packing)[layout];
-  if (layout !== "desktop") return { x: 0, y, scale };
-  const taken = phase === "editing" && screenWidth >= wideScreen ? formAndBillColumns : billColumn;
-  const freeWidth = ((screenWidth - taken) / screenWidth) * viewportWidth;
-  const fit = Math.min(scale, freeWidth / 4.4);
-  return { x: -(taken / 2 / screenWidth) * viewportWidth, y: y * (fit / scale), scale: fit };
-}
+/** Bag and counter, with the parcels in front. */
+export const packingBox: SceneBox = { width: 4.4, top: bagBaseY + bagHeight + foldHeight, bottom: -1.4 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Group } from "three";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useGSAP } from "@/lib/gsap";
@@ -16,15 +16,19 @@ interface SceneFrameProps {
   box: SceneBox;
   /** Stops the scene from filling huge screens. 1 is the natural size. */
   maxScale?: number;
+  /** For a section taller than the screen: keeps text from scrolling over the scene. */
+  scrollsWithPage?: boolean;
   children: ReactNode;
 }
 
 /** Puts a scene in the room its section leaves free, under the word and clear of the controls. */
-export function SceneFrame({ section, box, maxScale = 1.2, children }: SceneFrameProps) {
+export function SceneFrame({ section, box, maxScale = 1.2, scrollsWithPage = false, children }: SceneFrameProps) {
   const space = useSceneSpaceStore((state) => state[section]);
   const { width, height } = useThree((state) => state.size);
   const unitsHigh = useThree((state) => state.viewport.height);
+  const page = useRef<Group>(null);
   const group = useRef<Group>(null);
+  const invalidate = useThree((state) => state.invalidate);
   const isPlaced = useRef(false);
   const reducedMotion = useReducedMotion();
 
@@ -46,9 +50,29 @@ export function SceneFrame({ section, box, maxScale = 1.2, children }: SceneFram
     { dependencies: [x, y, scale, reducedMotion] },
   );
 
+  // Next to the text the scene can stay still. Above it, it has to move along.
+  const mustScroll = scrollsWithPage && fit?.isBeside === false;
+  useEffect(() => {
+    const element = document.getElementById(section);
+    if (!mustScroll || !element) return;
+    const follow = () => {
+      page.current?.position.setY(Math.max(0, -element.getBoundingClientRect().top) / naturalScale);
+      invalidate();
+    };
+    const target = page.current;
+    follow();
+    window.addEventListener("scroll", follow, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", follow);
+      target?.position.setY(0);
+    };
+  }, [mustScroll, section, naturalScale, invalidate]);
+
   return (
     <group rotation-x={faceCamera}>
-      <group ref={group}>{children}</group>
+      <group ref={page}>
+        <group ref={group}>{children}</group>
+      </group>
     </group>
   );
 }

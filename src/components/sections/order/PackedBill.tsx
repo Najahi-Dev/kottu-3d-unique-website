@@ -12,16 +12,16 @@ export function PackedBill({ order }: { order: PlacedOrder }) {
   const isPacked = useCheckoutStore((state) => state.phase === "packed");
 
   return (
-    <div className="slip bill-moves w-full max-w-md bg-wall px-4 pb-6 pt-3 text-ink md:px-6 md:pb-9 md:pt-6" style={toneStyle(slipTone)}>
+    <div className="slip bill-moves w-full max-w-md bg-wall px-4 pb-5 pt-2 text-ink md:px-6 md:pb-9 md:pt-6" style={toneStyle(slipTone)}>
       <BillHeader rankId={order.rankId} />
       <ul>
         {order.lines.map(({ id, quantity }) => {
           const isTicked = isPacked || packedIds.includes(id);
           return (
-            <li key={id} className="flex min-h-8 items-center gap-2 border-b border-dashed border-ink/50 md:min-h-11">
-              <span className="grid size-6 shrink-0 place-items-center rounded-sm border-2 border-ink">
+            <li key={id} className="flex min-h-6.5 items-center gap-2 border-b border-dashed border-ink/50 md:min-h-11">
+              <span className="grid size-5 md:size-6 shrink-0 place-items-center rounded-sm border-2 border-ink">
                 {isTicked && (
-                  <svg aria-hidden viewBox="0 0 24 24" className="landed size-5">
+                  <svg aria-hidden viewBox="0 0 24 24" className="landed size-4 md:size-5">
                     <path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" strokeWidth="4" />
                   </svg>
                 )}
@@ -35,7 +35,7 @@ export function PackedBill({ order }: { order: PlacedOrder }) {
           );
         })}
       </ul>
-      <p className="flex items-baseline justify-between pt-2 font-bold md:pt-4">
+      <p className="flex items-baseline justify-between pt-1 font-bold md:pt-4">
         {copy.order.total}
         <Price amount={order.total} className="font-display text-2xl leading-none md:text-3xl" />
       </p>

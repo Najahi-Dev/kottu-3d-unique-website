@@ -1,51 +1,29 @@
 "use client";
 
-import { invalidate, useThree } from "@react-three/fiber";
+import { invalidate } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group } from "three";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useGSAP } from "@/lib/gsap";
 import { isPresent } from "@/lib/isPresent";
 import { pickParcels } from "@/lib/order/parcels";
 import { useCheckoutStore } from "@/store/useCheckoutStore";
-import { canvasTimeline } from "./canvasTimeline";
 import { Counter } from "./Counter";
 import { LunchParcel } from "./LunchParcel";
 import { OrderStamp } from "./OrderStamp";
-import { bagBaseY, bagHeight, bagOrder, placeScene, placeSlot, slotOrder } from "./packingLayout";
+import { bagBaseY, bagHeight, bagOrder, packingBox, placeSlot, slotOrder } from "./packingLayout";
 import { createPackingTimeline, foldClosed, paintAt, stampTurn } from "./packingTimeline";
 import { PaperBag } from "./PaperBag";
-import { faceCamera } from "./sceneCamera";
-import { useSceneLayout } from "./useSceneLayout";
+import { SceneFrame } from "./SceneFrame";
 
 /** An open bag waits while the form is filled in, then the order is packed into it. */
 export function OrderScene() {
   const phase = useCheckoutStore((state) => state.phase);
   const order = useCheckoutStore((state) => state.order);
-  const root = useRef<Group>(null);
   const bag = useRef<Group>(null);
   const fold = useRef<Group>(null);
   const stamp = useRef<Group>(null);
   const slots = useRef<(Group | null)[]>([]);
-  const layout = useSceneLayout();
-  const screenWidth = useThree((state) => state.size.width);
-  const viewportWidth = useThree((state) => state.viewport.width);
-  const reducedMotion = useReducedMotion();
   const { shown } = pickParcels(order?.lines ?? []);
-  const place = placeScene(phase, layout, screenWidth, viewportWidth);
-  const isFirstPlace = useRef(true);
-
-  useGSAP(
-    () => {
-      if (!root.current) return;
-      const duration = isFirstPlace.current || reducedMotion ? 0 : 0.35;
-      isFirstPlace.current = false;
-      canvasTimeline()
-        .to(root.current.position, { x: place.x, y: place.y, duration, ease: "power2.inOut" }, 0)
-        .to(root.current.scale, { x: place.scale, y: place.scale, z: place.scale, duration, ease: "power2.inOut" }, 0);
-    },
-    { dependencies: [place.x, place.y, place.scale, reducedMotion] },
-  );
 
   useGSAP(
     () => {
@@ -78,7 +56,7 @@ export function OrderScene() {
   );
 
   return (
-    <group ref={root} rotation-x={faceCamera}>
+    <SceneFrame section="order" box={packingBox} scrollsWithPage>
       <Counter />
       <group position-y={bagBaseY}>
         <PaperBag bagRef={bag} foldRef={fold}>
@@ -103,6 +81,6 @@ export function OrderScene() {
             />
           );
         })}
-    </group>
+    </SceneFrame>
   );
 }

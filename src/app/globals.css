@@ -157,7 +157,7 @@
 
   /* On small screens the bill fills the first view and the form peeks in below it. */
   .order-first-view {
-    min-height: calc(100svh - 9.5rem);
+    min-height: calc(100svh - 7.5rem);
   }
 
   .method-option {
@@ -245,7 +245,7 @@
     animation: letter-drop 260ms ease-in both;
   }
 
-  @media (width >= 64rem) {
+  @media (width >= 56rem) {
     .order-first-view {
       min-height: 0;
     }

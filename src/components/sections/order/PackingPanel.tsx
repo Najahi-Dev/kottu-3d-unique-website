@@ -7,6 +7,7 @@ import { checkout } from "@/config/site";
 import { pickParcels } from "@/lib/order/parcels";
 import { skipPacking, useCheckoutStore, type PlacedOrder } from "@/store/useCheckoutStore";
 import { useUiStore } from "@/store/useUiStore";
+import { sceneBlock } from "../useSceneSpace";
 import { PackedBill } from "./PackedBill";
 
 /** Replaces the form. Focus follows, so keyboard and screen reader users land on the news. */
@@ -23,23 +24,22 @@ export function PackingPanel({ order }: { order: PlacedOrder }) {
 
   return (
     // A double click on the order button must not select the bill.
-    <div className={`flex w-full max-w-md flex-col gap-3 ${isPacked ? "" : "select-none"}`}>
-      <div className="flex items-end justify-between gap-4">
-        <div>
+    <div {...sceneBlock} className={`flex w-full max-w-md flex-col gap-2 md:gap-3 ${isPacked ? "" : "select-none"}`}>
+      <div>
+        <div className="flex items-baseline justify-between gap-4">
           <h3 ref={heading} tabIndex={-1} className="font-display text-2xl leading-tight outline-none md:text-4xl">
             {isPacked ? checkout.packed : checkout.packing}
           </h3>
-          {isPacked ? (
-            <p>{checkout.packedLines[order.method]}</p>
-          ) : (
-            hiddenCount > 0 && <p className="font-display text-xl">{checkout.moreParcels(hiddenCount)}</p>
+          {isPacked && (
+            <p className="shrink-0">
+              {checkout.orderNumber} <span className="font-display text-xl md:text-2xl">{order.number}</span>
+            </p>
           )}
         </div>
-        {isPacked && (
-          <p className="shrink-0 text-right leading-tight">
-            {checkout.orderNumber}
-            <span className="block font-display text-2xl leading-none">{order.number}</span>
-          </p>
+        {isPacked ? (
+          <p className="text-sm md:text-base">{checkout.packedLines[order.method]}</p>
+        ) : (
+          hiddenCount > 0 && <p className="font-display text-xl leading-none">{checkout.moreParcels(hiddenCount)}</p>
         )}
       </div>
       <PackedBill order={order} />
